@@ -6,8 +6,9 @@ installed Node version, and replaces itself with the real command. Other version
 requests fall back to `fnm exec`; without a version file, it uses the fnm default.
 
 Requires [fnm](https://github.com/Schniz/fnm) and an installed Node version.
-Set `FNM_DIR` to your fnm data directory; otherwise the shim uses
-`$HOME/.local/share/fnm`.
+Set `FNM_DIR` to override directory discovery. Otherwise the shim checks
+`$XDG_DATA_HOME/fnm` (default `~/.local/share/fnm`), then `~/.fnm`, then
+`~/Library/Application Support/fnm` on macOS. The first existing path wins.
 
 ## Install
 
@@ -100,7 +101,7 @@ Non-login shells do not read `~/.zprofile`; GUI apps only benefit if they inheri
 or explicitly load that environment.
 
 For GUI tools without a fnm multishell, include `~/.local/share/fnm-shim/bin` in the tool's
-PATH ahead of other Node installations, and pass the correct `FNM_DIR`.
+PATH ahead of other Node installations. Pass `FNM_DIR` for a custom data directory.
 GUI apps do not necessarily inherit your shell configuration. The shim then
 selects a version from the project or fnm's default alias.
 

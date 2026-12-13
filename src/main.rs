@@ -13,11 +13,35 @@ use std::process::{Command, exit};
 const VERSION_FILES: [&str; 2] = [".node-version", ".nvmrc"];
 
 fn fnm_dir() -> PathBuf {
-    env::var_os("FNM_DIR")
+    if let Some(dir) = env::var_os("FNM_DIR") {
+        return dir.into();
+    }
+
+    // Match fnm's data directory lookup, including pre-XDG installations.
+    let home = env::home_dir().expect("cannot determine home directory");
+    let modern = env::var_os("XDG_DATA_HOME")
         .map(PathBuf::from)
-        .unwrap_or_else(|| {
-            PathBuf::from(env::var_os("HOME").expect("HOME unset")).join(".local/share/fnm")
-        })
+        .filter(|dir| dir.is_absolute())
+        .unwrap_or_else(|| home.join(".local/share"))
+        .join("fnm");
+    if modern.exists() {
+        return modern;
+    }
+
+    let legacy = home.join(".fnm");
+    if legacy.exists() {
+        return legacy;
+    }
+
+    #[cfg(target_os = "macos")]
+    {
+        let apple = home.join("Library/Application Support/fnm");
+        if apple.exists() {
+            return apple;
+        }
+    }
+
+    modern
 }
 
 fn find_version_file() -> Option<PathBuf> {
